@@ -44,7 +44,7 @@ export function generateCode(paths: Paths, variableName: VariableName): string {
 
     interface ${VARIABLE_NAME.ParamsInterface} ${codeStringify(ParamsInterface)}
 
-    const ${VARIABLE_NAME.staticPath} = ${codeStringify(staticPath)};
+    const ${VARIABLE_NAME.staticPath} = ${JSON.stringify(staticPath)};
 
     const ${VARIABLE_NAME.pathFactory} = ${codeStringify(pathFactory)};
 
@@ -74,7 +74,7 @@ function parse(paths: Paths): ParseResult {
 
     updateImportInfo(paramsTypeString)
     set(result.ParamsInterface, currentRefPath, mergedParamsType || 'void')
-    set(result.staticPath, currentRefPath, `'${path}'`)
+    set(result.staticPath, currentRefPath, path)
     set(result.pathFactory, currentRefPath, `makePathsFrom<${paramsRef}>(${pathRef})`)
   })
 
@@ -87,18 +87,18 @@ function parse(paths: Paths): ParseResult {
        *  a sequence of alphanumerical characters, also including the underscore ("_") and dollar sign ("$"),
        *  that cannot start with a number
        * */
-      const isValidToUseDotNotation = /^[a-zA-Z_$]/.test(nextPath)
+      const isValidToUseDotNotation = /^[a-zA-Z_$][a-zA-Z0-9_$]*$/.test(nextPath)
 
       if (isValidToUseDotNotation) {
         return `${ref}.${nextPath}`
       } else {
-        return `${ref}['${nextPath}']`
+        return `${ref}[${JSON.stringify(nextPath)}]`
       }
     })
   }
 
   function getParamsRef(refPaths: string[]) {
-    return refPaths.reduce((ref, nextPath) => `${ref}['${nextPath}']`)
+    return refPaths.reduce((ref, nextPath) => `${ref}[${JSON.stringify(nextPath)}]`)
   }
 
   function updateImportInfo({
