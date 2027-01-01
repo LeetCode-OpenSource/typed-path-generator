@@ -1,4 +1,4 @@
-import { set } from 'lodash'
+import { setWith } from 'lodash'
 import outdent from 'outdent'
 
 import { Paths, VariableName } from './types'
@@ -19,9 +19,9 @@ interface ImportInfo {
 }
 
 interface ParseResult {
-  staticPath: { [key: string]: Record<string, unknown> | string }
-  pathFactory: { [key: string]: Record<string, unknown> | string }
-  ParamsInterface: { [key: string]: Record<string, unknown> | string }
+  staticPath: Paths
+  pathFactory: Paths
+  ParamsInterface: Paths
   importInfo: ImportInfo
 }
 
@@ -73,9 +73,10 @@ function parse(paths: Paths): ParseResult {
     const paramsRef = getParamsRef([VARIABLE_NAME.ParamsInterface, ...currentRefPath])
 
     updateImportInfo(paramsTypeString)
-    set(result.ParamsInterface, currentRefPath, mergedParamsType || 'void')
-    set(result.staticPath, currentRefPath, path)
-    set(result.pathFactory, currentRefPath, `makePathsFrom<${paramsRef}>(${pathRef})`)
+    // Preserve the parent object when a child has a numeric name like errors.404.
+    setWith(result.ParamsInterface, currentRefPath, mergedParamsType || 'void', Object)
+    setWith(result.staticPath, currentRefPath, path, Object)
+    setWith(result.pathFactory, currentRefPath, `makePathsFrom<${paramsRef}>(${pathRef})`, Object)
   })
 
   return result

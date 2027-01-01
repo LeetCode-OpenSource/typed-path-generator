@@ -11,6 +11,9 @@ const paths = {
   'api.v2': { 'product list': '/items/:sku' },
   "editor's pick": "/editor's-pick",
   user: '/users/:id',
+  errors: { 404: '/not-found', home: '/' },
+  void: '/void',
+  'share$&save': '/share/:id',
 }
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'generated-paths-'))
@@ -42,6 +45,10 @@ try {
   assert.strictEqual(pathFactory['api.v2']['product list']({ sku: 'abc' }), '/items/abc')
   assert.strictEqual(pathFactory["editor's pick"](), "/editor's-pick")
   assert.strictEqual(pathFactory.user({ id: 3 }), '/users/3')
+  assert.strictEqual(pathFactory.errors['404'](), '/not-found')
+  assert.strictEqual(pathFactory.errors.home(), '/')
+  assert.strictEqual(pathFactory.void(), '/void')
+  assert.strictEqual(pathFactory['share$&save']({ id: 4 }), '/share/4')
 } finally {
   fs.rmSync(dir, { recursive: true, force: true })
 }
