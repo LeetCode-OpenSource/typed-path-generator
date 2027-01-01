@@ -3,7 +3,7 @@ import { load } from 'js-yaml'
 import pathToRegexp from 'path-to-regexp'
 
 import { ParamsType } from '../path-utils'
-import { Options, YAML } from './types'
+import { Options, Paths, YAML } from './types'
 
 export interface ParamsTypeString {
   required: string
@@ -20,26 +20,13 @@ export const getDefaultOptions = (): Options => ({
   },
 })
 
-export function codeStringify(code: Record<string, unknown>): string {
-  const replaceInfo: { origin: string; stringified: string }[] = []
-  const stringifiedCode = JSON.stringify(code, collectReplaceInfo)
-
-  return replaceInfo.reduce(
-    // '{ "key": "value" }' => '{ "key": value }'
-    (result, { origin, stringified }) => result.replace(stringified, origin),
-    stringifiedCode,
-  )
-
-  function collectReplaceInfo(_key: string, value: string | Record<string, unknown>) {
-    if (typeof value === 'string') {
-      replaceInfo.push({
-        origin: value,
-        stringified: JSON.stringify(value),
-      })
-    }
-
-    return value
-  }
+export function codeStringify(code: Paths): string {
+  // Only leaves contain generated TypeScript. A property name can itself be "void".
+  const fields = Object.entries(code).map(([key, value]) => {
+    const expression = typeof value === 'string' ? value : codeStringify(value)
+    return `${JSON.stringify(key)}:${expression}`
+  })
+  return `{${fields.join(',')}}`
 }
 
 export function loadYAML(yaml: string): YAML {
